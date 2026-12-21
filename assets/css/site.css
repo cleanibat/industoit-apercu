@@ -62,12 +62,13 @@ button[aria-expanded=true]+.drop{display:block}
 /* ouverture accueil : la photo laisse un angle au titre */
 .open{position:relative;padding-top:6px}
 .open-pic{position:relative;border-radius:0 18px 18px 18px;overflow:hidden;height:clamp(560px,72vh,720px);background:var(--tint)}
-.open-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.open-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .notch{position:absolute;left:-1px;top:-1px;width:min(781px,64%);background:#fff;padding:23px 52px 40px 1px;border-bottom-right-radius:18px;z-index:2}
 .notch:before,.notch:after{content:"";position:absolute;width:18px;height:18px;background:radial-gradient(circle at 100% 100%,transparent 17.5px,#fff 18px)}
 .notch:before{left:calc(100% - .5px);top:1px}
 .notch:after{left:1px;top:calc(100% - .5px)}
 .notch .lead{margin-top:22px;max-width:36rem}
+.notch .acts{margin-top:22px}
 .ask{position:absolute;right:24px;bottom:24px;z-index:3;width:min(500px,calc(100% - 48px));background:#fff;border-radius:14px;box-shadow:var(--sh);padding:22px}
 .ask h2{font-size:1.18rem;letter-spacing:-.015em}
 .ask p{font-size:.95rem;color:var(--steel);margin:4px 0 14px;line-height:1.45}
@@ -246,7 +247,7 @@ tbody th{font-weight:600}
 .prose>:last-child{margin-bottom:0}
 .sec:not(.tint):not(.white)+.sec:not(.tint):not(.white){padding-top:0}
 .guide{padding-top:20px;padding-bottom:80px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-.line.av{grid-template-columns:repeat(3,1fr);margin-top:clamp(36px,5vw,64px)}
+.line.av{grid-template-columns:repeat(4,1fr);margin-top:clamp(36px,5vw,64px)}
 .aide{font-size:.9rem;color:var(--steel);margin:-4px 0 14px}
 .half{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
 .half .ph{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3}
@@ -299,9 +300,9 @@ tbody th{font-weight:600}
 .lp-h .ph{border-radius:16px;overflow:hidden;aspect-ratio:16/9;margin-top:28px}
 .lp-h .ph img{width:100%;height:100%;object-fit:cover}
 .lp-h .yes{margin:22px 0 0;font-size:1.06rem}
-@media (min-width:981px) and (max-width:1480px){
+@media (min-width:981px){
  .ask{right:auto;left:24px;width:430px}
- .open-pic img{object-position:50% 34%}
+ .open-pic img{object-position:50% 0}
 }
 @media (max-width:1180px){
  .nav{display:none}

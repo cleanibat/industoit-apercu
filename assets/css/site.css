@@ -34,8 +34,9 @@ li::marker{color:var(--red)}
 .top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
 .top.on{border-color:var(--line)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:78px}
-.logo{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font-weight:700;font-size:1.42rem;letter-spacing:-.035em;color:var(--ink)}
-.logo svg{width:36px;height:36px;flex:none}
+.logo{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);flex:none}
+.logo svg{height:36px;width:auto;margin-top:-6px}
+.foot .toit{fill:#f0512f}
 .nav{display:flex;gap:2px;margin-left:auto}
 .nav>div{position:relative}
 .nav a,.nav button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;font-weight:500;font-size:1rem;line-height:1;font-family:inherit;color:var(--ink);background:none;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
@@ -315,6 +316,7 @@ tbody th{font-weight:600}
  body{font-size:1.03rem;padding-bottom:70px}
  .wrap{width:calc(100% - 36px)}
  .top .wrap{height:66px;gap:12px}
+ .logo svg{height:33px}
  .top-r .tel,.top-r .btn{display:none}
  .ask{margin-inline:10px;padding:18px}
  .addr{flex-direction:column}

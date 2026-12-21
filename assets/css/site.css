@@ -61,9 +61,9 @@ button[aria-expanded=true]+.drop{display:block}
 .burger svg{width:22px;height:22px;margin:auto;display:block}
 /* ouverture accueil : la photo laisse un angle au titre */
 .open{position:relative;padding-top:6px}
-.open-pic{position:relative;border-radius:0 18px 18px 18px;overflow:hidden;height:clamp(560px,72vh,720px);background:var(--tint)}
+.open-pic{position:relative;border-radius:0 18px 18px 18px;overflow:hidden;height:clamp(640px,72vh,720px);background:var(--tint)}
 .open-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.notch{position:absolute;left:-1px;top:-1px;width:min(781px,64%);background:#fff;padding:23px 52px 40px 1px;border-bottom-right-radius:18px;z-index:2}
+.notch{position:absolute;left:-1px;top:-1px;width:min(661px,54%);background:#fff;padding:23px 52px 40px 1px;border-bottom-right-radius:18px;z-index:2}
 .notch:before,.notch:after{content:"";position:absolute;width:18px;height:18px;background:radial-gradient(circle at 100% 100%,transparent 17.5px,#fff 18px)}
 .notch:before{left:calc(100% - .5px);top:1px}
 .notch:after{left:1px;top:calc(100% - .5px)}
@@ -302,7 +302,7 @@ tbody th{font-weight:600}
 .lp-h .yes{margin:22px 0 0;font-size:1.06rem}
 @media (min-width:981px){
  .ask{right:auto;left:24px;width:430px}
- .open-pic img{object-position:50% 0}
+ .open-pic>img{width:130%;height:130%;max-width:none;object-position:0 100%}
 }
 @media (max-width:1180px){
  .nav{display:none}

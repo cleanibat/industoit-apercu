@@ -3,8 +3,9 @@
 'use strict';
 var $=IT.$,fmt=IT.fmt,NS='http://www.w3.org/2000/svg';
 IT.$$('.tool').forEach(function(tool){
-  var map=$('.map',tool),res=$('.res',tool),form=$('form.addr',tool),tiles,svg,msg,z=17,cx=0,cy=0,bats={},sel={},adresse='',live=false,to,chargees={},enCours=0;
-  var MIN=16,MAX=19;
+  var map=$('.map',tool),res=$('.res',tool),form=$('form.addr',tool),tiles,svg,msg,z=17,cx=0,cy=0,bats={},sel={},adresse='',live=false,cible=null,choisi=false,to,chargees={},enCours=0;
+  var MIN=16,MAX=19,GESTE=matchMedia('(pointer:coarse)').matches?'Touchez':'Cliquez sur',INVITE=GESTE+' vos bâtiments.';
+  function contient(b){return b.polys.some(function(p){var x=cible.lon,y=cible.lat,d=false,r=p[0];for(var i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])d=!d;return d})}
   function px(lon,lat,zz){var s=256*Math.pow(2,zz),r=lat*Math.PI/180;return [(lon+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s]}
   function ll(x,y,zz){var s=256*Math.pow(2,zz);return [x/s*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y/s)))*180/Math.PI]}
   function aire(poly){var t=0;poly.forEach(function(r,i){var f=r[0][1]*Math.PI/180,kx=111412.84*Math.cos(f)-93.5*Math.cos(3*f),ky=111132.95-559.82*Math.cos(2*f)+1.175*Math.cos(4*f),s=0;
@@ -37,6 +38,7 @@ IT.$$('.tool').forEach(function(tool){
       b.polys.forEach(function(p){p.forEach(function(r){r.forEach(function(c,i){var q=px(c[0],c[1],z),X=q[0]-ox,Y=q[1]-oy;if(X>-50&&X<w+50&&Y>-50&&Y<h+50)dedans=true;D+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)});D+='Z'})});
       b.vu=dedans;if(!dedans&&!sel[id])return;
       var e=document.createElementNS(NS,'path');e.setAttribute('d',D);e.setAttribute('fill-rule','evenodd');e.setAttribute('class','bat'+(sel[id]?' on':''));e.dataset.id=id;svg.appendChild(e)});
+    if(cible){var c=px(cible.lon,cible.lat,z),m=document.createElementNS(NS,'path');m.setAttribute('class','repere');m.setAttribute('d','M0 0c-8-11-11-15-11-21a11 11 0 1 1 22 0c0 6-3 10-11 21z');m.setAttribute('transform','translate('+(c[0]-ox).toFixed(1)+' '+(c[1]-oy).toFixed(1)+')');svg.appendChild(m)}
   }
   function charger(){clearTimeout(to);to=setTimeout(function(){
     var w=map.clientWidth,h=map.clientHeight,a=ll(cx-w*.65,cy+h*.65,z),b=ll(cx+w*.65,cy-h*.65,z);
@@ -45,10 +47,11 @@ IT.$$('.tool').forEach(function(tool){
     .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
       j.features.forEach(function(f){var id=f.id;if(bats[id])return;var g=f.geometry,polys=g.type==='MultiPolygon'?g.coordinates:[g.coordinates],p=f.properties,m=polys.reduce(function(s,q){return s+aire(q)},0);
         if(m<40)return;bats[id]={polys:polys,m2:m,h:p.hauteur,an:p.date_d_apparition?+String(p.date_d_apparition).slice(0,4):null}});
-      dessiner();panneau();dire(Object.keys(sel).length?'':Object.keys(bats).length?'Cliquez sur vos bâtiments.':'Aucun bâtiment trouvé ici. Déplacez la vue.');
+      if(cible&&!choisi){Object.keys(bats).forEach(function(i){if(contient(bats[i])){sel[i]=1;choisi=true}})}
+      dessiner();panneau();dire(Object.keys(sel).length?'Ajoutez ou retirez un bâtiment si besoin.':Object.keys(bats).length?INVITE:'Aucun bâtiment trouvé ici. Déplacez la vue.');
     }).catch(function(){delete chargees[cle];dire('L\'IGN ne répond pas. Vous pouvez saisir la surface à la main dans le formulaire.')}).then(function(){enCours--});
   },220)}
-  function basculer(id){if(sel[id])delete sel[id];else sel[id]=1;dire(Object.keys(sel).length?'':'Cliquez sur vos bâtiments.');dessiner();panneau()}
+  function basculer(id){if(sel[id])delete sel[id];else sel[id]=1;choisi=true;dire(Object.keys(sel).length?'':INVITE);dessiner();panneau()}
   function panneau(){var ids=Object.keys(sel),tot=ids.reduce(function(s,i){return s+bats[i].m2},0),
       vus=Object.keys(bats).filter(function(i){return bats[i].vu||sel[i]}).sort(function(a,b){return (sel[b]||0)-(sel[a]||0)||bats[b].m2-bats[a].m2}).slice(0,8),
       focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.b:null,ancien=ids.some(function(i){return bats[i].an&&bats[i].an<=1997});
@@ -65,7 +68,7 @@ IT.$$('.tool').forEach(function(tool){
       if($('form.form'))document.dispatchEvent(new Event('mesure'));else location.href=tool.dataset.go};
     res.appendChild(go);
     if(focus){var r=res.querySelector('[data-b="'+focus+'"]');if(r)r.focus()}}
-  function aller(pt){adresse=pt.label;demarrer();bats={};sel={};chargees={};tiles.innerHTML='';z=map.clientWidth<600?17:17;var p=px(pt.lon,pt.lat,z);cx=p[0];cy=p[1];dessiner();panneau();charger()}
+  function aller(pt){adresse=pt.label;cible=pt;choisi=false;demarrer();bats={};sel={};chargees={};tiles.innerHTML='';z=map.clientWidth<600?17:17;var p=px(pt.lon,pt.lat,z);cx=p[0];cy=p[1];dessiner();panneau();charger()}
   function chercher(q,pt){if(pt)return aller(pt);IT.geo(q,1).then(function(l){if(l[0])aller(l[0]);else{demarrer();dire('Adresse introuvable. Essayez avec la rue et la commune.')}})
     .catch(function(){demarrer();dire('La recherche d\'adresse ne répond pas. Vous pouvez saisir la surface dans le formulaire.')})}
   form.addEventListener('adresse',function(e){chercher(e.detail.q,e.detail.pt)});

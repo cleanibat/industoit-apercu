@@ -36,10 +36,10 @@ $$('.sect').forEach(function(s){var im=$$('.sect-ph img',s),a=$$('li a',s);
 /* cool roofing : bon candidat ? */
 $$('.check').forEach(function(c){
   var v=$('.verdict',c),T=JSON.parse(c.dataset.textes);
-  function calc(){var s=0,n=0,froid=false;
-    $$('.q',c).forEach(function(q){var on=$('[aria-pressed=true]',q);if(!on)return;n++;var oui=on.dataset.v==='1';s+=oui?+q.dataset.oui:+q.dataset.non;if(q.dataset.froid&&oui)froid=true});
+  function calc(){var s=0,n=0,chauf=false;
+    $$('.q',c).forEach(function(q){var on=$('[aria-pressed=true]',q);if(!on)return;n++;var oui=on.dataset.v==='1';s+=oui?+q.dataset.oui:+q.dataset.non;if(q.dataset.role==='chauf'&&oui)chauf=true});
     if(n<$$('.q',c).length)return;
-    var k=s>=5?'bon':s>=2?'voir':'faible';
+    var k=s>=5&&!chauf?'bon':s>=2?'voir':'faible';
     v.innerHTML='<strong>'+T[k][0]+'</strong><p>'+T[k][1]+'</p>'}
   c.addEventListener('click',function(e){var b=e.target.closest('.seg button');if(!b)return;
     $$('button',b.parentNode).forEach(function(x){x.setAttribute('aria-pressed',x===b)});calc()});
@@ -63,7 +63,8 @@ $$('form.addr').forEach(function(f){
     else if(e.key==='Enter'&&cur>-1){e.preventDefault();choisir(cur)}else if(e.key==='Escape'){e.stopPropagation();vider()}});
   i.addEventListener('blur',function(){setTimeout(vider,120)});
   f.addEventListener('submit',function(e){e.preventDefault();var q=i.value.trim();seq++;clearTimeout(t);if(!q){i.focus();return}vider();
-    if(f.dataset.go){garder({cherche:q,pt:f._pt||null});location.href=f.dataset.go}
+    i.blur();if(f.dataset.vers){var o=$('.tool form.addr');$('input',o).value=q;o.dispatchEvent(new CustomEvent('adresse',{bubbles:true,detail:{q:q,pt:f._pt||null}}));$(f.dataset.vers).scrollIntoView({block:'start'})}
+    else if(f.dataset.go){garder({cherche:q,pt:f._pt||null});location.href=f.dataset.go}
     else f.dispatchEvent(new CustomEvent('adresse',{bubbles:true,detail:{q:q,pt:f._pt||null}}))});
 });
 IT.geo=function(q,n){return fetch(GEO+new URLSearchParams({q:q,limit:n||1,autocomplete:n>1?1:0})).then(function(r){if(!r.ok)throw 0;return r.json()})
@@ -73,12 +74,14 @@ IT.geo=function(q,n){return fetch(GEO+new URLSearchParams({q:q,limit:n||1,autoco
 $$('form.form').forEach(function(f){
   var fs=$$('fieldset',f),n=0,bar=$('.prog i',f),err=$('.err',f);
   $$('.js-only',f).forEach(function(x){x.hidden=false});
+  var bat=f.batiment,multi=$('.multi',f);function sites(){multi.hidden=bat.value!=='Plusieurs sites'}bat.addEventListener('change',sites);sites();
+  function dire(t){$('.form-b',fs[n]).before(err);err.textContent=t;err.hidden=false}
   function voir(k,focus){n=k;fs.forEach(function(x,j){x.hidden=j!==k});bar.style.width=(k+1)/fs.length*100+'%';err.hidden=true;
     if(focus){var l=$('legend',fs[k]);l.tabIndex=-1;l.focus({preventScroll:true});var y=f.getBoundingClientRect().top;if(y<80||y>innerHeight*.6)f.scrollIntoView({block:'start'})}}
   function ok(){var bad=$$('input,select,textarea',fs[n]).filter(function(x){return !x.checkValidity()})[0];
     if(bad){bad.reportValidity();return false}
-    if(n===0&&!$('input[name="besoin[]"]:checked',f)){err.textContent='Choisissez au moins un besoin, même « Je ne sais pas encore ».';err.hidden=false;return false}
-    if(n===2&&!f.email.value.trim()&&!f.telephone.value.trim()){err.textContent='Indiquez un e-mail ou un téléphone pour que nous puissions vous répondre.';err.hidden=false;return false}
+    if(n===0&&!$('input[name="besoin[]"]:checked',f)){dire('Choisissez au moins un besoin, même « Je ne sais pas encore ».');return false}
+    if(n===2&&!f.email.value.trim()&&!f.telephone.value.trim()){dire('Indiquez un e-mail ou un téléphone pour que nous puissions vous répondre.');return false}
     return true}
   f.noValidate=true;
   f.addEventListener('click',function(e){if(e.target.closest('.next')){if(ok())voir(n+1,true)}else if(e.target.closest('.back'))voir(n-1,true)});
@@ -90,4 +93,8 @@ $$('form.form').forEach(function(f){
   remplir();d.addEventListener('mesure',function(){remplir();f.scrollIntoView({block:'start'})});
   voir(0);
 });
+
+/* barre du bas : elle s'efface quand un formulaire ou l'outil est à l'écran */
+var mb=$('.mbar'),zones=$$('.ask,.tool,form.form');
+if(mb&&zones.length&&'IntersectionObserver' in window){var vus=[],io=new IntersectionObserver(function(es){es.forEach(function(e){var i=vus.indexOf(e.target);if(e.isIntersecting&&i<0)vus.push(e.target);else if(!e.isIntersecting&&i>-1)vus.splice(i,1)});mb.classList.toggle('off',vus.length>0)},{rootMargin:'0px 0px -60px 0px'});zones.forEach(function(z){io.observe(z)})}
 })();

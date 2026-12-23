@@ -89,7 +89,8 @@ $$('form.form').forEach(function(f){
   f.addEventListener('submit',function(e){if(!ok()){e.preventDefault();return}
     if(f.dataset.apercu){e.preventDefault();location.href=f.dataset.apercu}});
   function remplir(){var m=lire();if(m.surface&&f.surface){f.surface.value=m.surface;f.adresse.value=m.adresse||f.adresse.value;f.batiments.value=m.detail||'';
-    var s=$('.mesure-ok',f);if(s){s.hidden=false;s.textContent='Surface reprise de votre mesure : '+fmt(m.surface)+' m² au sol.'}}}
+    var s=$('.mesure-ok',f);if(s){s.hidden=false;s.textContent='Surface reprise de votre mesure : '+fmt(m.surface)+(m.type==='facades'?' m² de façades.':' m² au sol.')}
+    if(m.type==='facades'){var c=$('input[value="Nettoyage de façade"]',f);if(c)c.checked=true}}}
   remplir();d.addEventListener('mesure',function(){remplir();f.scrollIntoView({block:'start'})});
   voir(0);
 });
